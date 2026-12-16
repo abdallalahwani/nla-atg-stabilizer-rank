@@ -1,0 +1,2 @@
+40 full-state comparisons passed (2 ideal and 38 coherent)
+maximum absolute Frobenius discrepancy 4.22362e-15

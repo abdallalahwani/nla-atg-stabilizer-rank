@@ -1,0 +1,7 @@
+lambda lower 70479888882/140958055559 decimal display 0.5000061089272024
+code rate cap lower 111737313906870117526131/352395138897250000000000 decimal display 0.3170796119848011
+per-T rate lower 1177364815688150364599/306200000000000000000000 decimal display 0.0038450843098894526
+relative improvement of rounded exponent 0.11374777183600714
+single block phase identities 2048
+paired phase identities 262144
+conditional match inequalities 90

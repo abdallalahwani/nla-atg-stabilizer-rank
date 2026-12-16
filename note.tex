@@ -1,0 +1,219 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor}
+\usepackage[left=23mm,right=23mm,top=24mm,bottom=23mm]{geometry}
+\definecolor{ink}{HTML}{172C43}
+\definecolor{sea}{HTML}{006B60}
+\definecolor{sand}{HTML}{E9F5F2}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Two swaps per check: a candidate lower bound for approximate stabilizer rank}]{hyperref}
+\usepackage[expansion=false]{microtype}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\head}[2]{{\sffamily\bfseries\color{sea}\small #1\par}\vspace{1pt}{\sffamily\bfseries\color{ink}\fontsize{22}{25}\selectfont #2\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{sea} #1}\par\nopagebreak}
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\C}{\mathbb C}
+\newcommand{\wt}{\mathrm{wt}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\proj}{\mathcal P}
+\newcommand{\id}{\mathsf I}
+\newcommand{\boxtext}[1]{\par\smallskip{\setlength{\fboxsep}{9pt}\colorbox{sand}{\parbox{\dimexpr\linewidth-18pt\relax}{#1}}}\par\smallskip}
+\newcommand{\refatg}{\href{https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026}{ATG}}
+\newcommand{\reflr}{\href{https://arxiv.org/abs/2612.22763}{Labib and Russo}}
+\newcommand{\refld}{\href{https://hexagonmath.org/2612.01599v1}{Lu and Ding}}
+\linespread{1.07}
+\begin{document}
+\color{ink}
+\head{RESEARCH PROPOSAL \quad / \quad NUMERICAL LINEAR ALGEBRA}{Two swaps per check}
+{\sffamily\large A candidate lower bound for approximate stabilizer rank\par}
+\sub{The problem}
+Some classical simulators of quantum circuits approximate a quantum state by a sum of stabilizer states, each of which is easy to manipulate. How many terms must any such approximation use? The key example is the magic state $T=(\ket{0}+e^{i\pi/4}\ket{1})/\sqrt2$. Write $\chi_\delta(T^{\otimes n})$ for the smallest number of terms giving Euclidean error at most $\delta$. Allow entanglement across all $n$ qubits and arbitrary complex coefficients.
+\boxtext{\textbf{Proposed theorem, conditional on ATG.} For every $n\ge1$ and $0\le\delta<1$,
+\[
+  \chi_\delta(T^{\otimes n})\ \ge\ (1-\delta^2)\,2^{0.003845n}.
+\]
+This is a proof draft for independent review. The accompanying software checks finite identities and a scalar certificate. It does not formally verify the theorem.}
+
+\sub{What changes}
+\reflr{} compare two noisy copies of each binary product, then recover a matrix of Bell vectors from its hashed columns. \refld{} encode many swaps with a common control using a phase identity for odd-length blocks. Here a six-bit even block evaluates the parity of two products. A pair of these blocks checks their agreement at a cost of twelve $T$ states. Doing the two products separately in the first construction would use sixteen. Grouping reduces the number of independent controls, so this count alone gives no bound. Pages 2--5 quantify the tradeoff.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Fixed-error bound for powers of $T$ & Base-two exponent \\
+\midrule
+Liu and Zhou, \href{https://hexagonmath.org/2612.01733v1}{Hexagon 2612.01733v1} & $1/384\simeq0.002604$\\
+Labib and Russo, \href{https://arxiv.org/abs/2612.22763}{arXiv 2612.22763} & $0.003403$\\
+Lu and Ding, \href{https://hexagonmath.org/2612.01599v1}{Hexagon 2612.01599v1} & $561/162500\simeq0.0034523$\\
+\textbf{Proposed two-swap construction} & $\mathbf{0.003845}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $n=10{,}000$ the proposed right-hand side is about $15.2$ times the Lu--Ding right-hand side at the same error. This comparison concerns lower bounds for one representation. It says nothing about a measured simulation speedup or a lower bound on every classical algorithm.
+\sub{Course focus}
+Study a noisy column-reconstruction problem with column-pivoted QR, SVD and projection onto the operator-norm ball. Compare numerical rank, conditioning, runtime and error amplification. The final page describes a reproducible small pilot. The harder research question is whether the grouped construction and rate proof withstand independent review.
+\newpage
+
+\head{01 \quad / \quad THE LINEAR ALGEBRA TARGET}{A small projector that forces a large rank}
+All logarithms are base two. Take $L$ groups, $k=2L$ qubit pairs and $N=12L$ input $T$ states. On a pair define the Bell vector
+\[
+ B_{s,t}=2^{-1/2}\sum_{j=0}^1(-1)^{tj}\ket{j,j+s},\qquad (s,t)\in\F^2.
+\]
+Addition in the ket is modulo two. Swapping its qubits has eigenvalue $(-1)^{st}$. For a four-bit group $a_i=(s_1,t_1,s_2,t_2)$ put $Q(a_i)=s_1t_1+s_2t_2$ over $\F$. A full label $a$ specifies a product $B_a$ of $k$ Bell vectors and a string $p(a)=(Q(a_i))_{i=1}^L$.
+
+\sub{A code chooses the swaps}
+Let $G\in\F^{r\times L}$ have full row rank, with $r=\lfloor\rho L\rfloor$. For $v\in\F^r$, let $S_{G^Tv}$ swap both pairs in every group selected by $G^Tv$. Put $\mathcal S_s=\{a:Gp(a)=s\}$ and choose a smallest sector $\mathcal S=\mathcal S_s$. Every syndrome occurs since $p$ is onto. Form $U$ with columns $B_a$ for $a\in\mathcal S$ and zero columns elsewhere. Put $M=2^{2k-r}$. Character orthogonality gives
+\[
+ |\mathcal S|\le M,\quad \|U\|_{\op}=1,\qquad
+ I=2^r UU^* - R,\qquad R=\sum_{v\ne0}(-1)^{v\cdot s}S_{G^Tv}.\tag{1}
+\]
+Indeed the eigenvalue of $I+R$ at $B_a$ is $2^r\mathbf 1_{Gp(a)=s}$. The identity has dimension $2^{2k}$ and Frobenius norm $2^k$.
+
+\sub{The geometric budget}
+Following \reflr{}, place the outputs at $A=(x,y_x),B=(-x,y_x)$ and the corresponding inputs at $-A,-B$, with $y_v=\sqrt{1-v^2}$. Define
+\[
+ W_v=2(v+y_v),\quad D_x(v)=1-xv-y_x y_v,\quad
+ \lambda=4(1-y_u)/W_u.
+\]
+Choose $0<x,u,b<1$, $0<\lambda<1$, and
+\[
+ 0<\rho<1-\log(1+2^{-2\lambda})-8D_x(u)/W_u.\tag{2}
+\]
+For uniform binary $G$, each $G^Tv$ with $v\ne0$ is uniform. Some $G$ satisfies
+\[
+ \sum_{v\ne0} 2^{-2\lambda\wt(G^Tv)}
+ \le 2^r\big((1+2^{-2\lambda})/2\big)^L.\tag{3}
+\]
+This is below one, so $G$ must have full row rank. Each grouped swap saves twice the wire length of a single pair, explaining $2\lambda$. Taking traces in (1) for any syndrome shows that every sector has size at most $2M$, since a word of weight $w$ fixes $2^{2k-2w}$ computational strings and $2^{-2w}\le 2^{-2\lambda w}$.
+\newpage
+
+\head{02 \quad / \quad THE GROUPED OPERATION}{Two product bits share a parity check}
+Suppose a vector $f$ of stabilizer rank $R_f$ approximates $T^{\otimes N}$ to error at most $1/2$. The vectors $Z^e T^{\otimes N}$, $e\in\F^N$, form an orthonormal basis. Thus
+\[
+ f=T^{\otimes N}+\sum_e\alpha_e Z^e T^{\otimes N},\qquad
+ \sum_e|\alpha_e|^2\le1/4.
+\]
+This sum may include $e=0$. Apply independent random powers of the Clifford $(X+Y)/\sqrt2$ to the physical qubits. They fix $T$ and multiply word $e$ by the character $(-1)^{\xi\cdot e}$. Independently permute all $N$ positions uniformly. Every new trial uses fresh randomness.
+
+\sub{An explicit six-bit map}
+With unit vectors $e_j$ in $\F^6$, let $D$ have columns
+\[
+ e_1+e_5,\quad e_2+e_5,\quad e_1+e_2+e_3+e_5,\quad e_1+e_2+e_4+e_5.
+\]
+Its images have even weight and sixth coordinate zero. For $a_i=(s_1,t_1,s_2,t_2)$ and $l(a_i)=s_1+t_1$, the identity
+$\wt(Da_i)/2\equiv Q(a_i)+l(a_i)\pmod2$
+follows by comparing the dot products of the columns and the four basis values. The map $w=Da_i+c\mathbf1_6$ is injective. With $\omega=e^{i\pi/4}$,
+\[
+ \omega^{\wt(w)}i^{-3c}(-1)^{c l(a_i)}
+   =\omega^{\wt(Da_i)}(-1)^{c Q(a_i)}.\tag{4}
+\]
+For $c=1$ use $\wt(w)=6-\wt(Da_i)$. Even length makes the control-only phase Clifford. A physical fault $e$ on this block adds the label sign $(-1)^{e\cdot Da_i}$ and changes $Q$ to $Q+z$, where $z=e\cdot\mathbf1_6$.
+
+\sub{Testing agreement}
+For each group restrict two blocks to the same $a_i$ with separate controls. The total map is a binary linear injection, implemented by a reversible binary basis change and postselection of surplus bits onto zero. The two remaining label phases multiply to $(-1)^{Q+l}$ and cancel by a Clifford diagonal. Hadamards on the controls reveal the two shifted parity bits. Require equality by a CNOT and postselection. If the half strings $z_1,z_2$ disagree, the whole word vanishes. Otherwise write $z=z_1=z_2$.
+
+Compute $G(p(a)+z)$ on the surviving register, postselect $s$, and erase that register against a plus bra. Append a uniform random binary linear hash $h(a)$ of length $\ell$. Change the labels to Bell vectors by a Clifford. After dividing by the same nonzero scalar for every surviving amplitude, each word contributes
+\[
+ \sum_{a\in\mathcal S_{s+Gz}} (\pm1) B_a\otimes\ket{h(a)}.\tag{5}
+\]
+The ideal word has all positive signs. These maps preserve stabilizer rays or send them to zero, so the trial matrix $V$ uses at most $R_f$ stabilizer terms on sites of widths $(k,k,\ell)$.
+\newpage
+\head{03 \quad / \quad NOISY COLUMN RECONSTRUCTION}{Recover the projector with a thin SVD}
+\sub{An error estimate that allows coherent faults}
+Fix any physical fault word. Conditional on the number of odd six-bit blocks, the set of odd blocks is uniform, by permutation symmetry. For an odd total the halves cannot match. For $2w$ odd blocks the conditional match probability is
+\[
+ \binom Lw\big/\binom{2L}{2w}\le \binom Lw^{-1}.
+\]
+Put $t=r/2$ and $\mathcal Z=\{z:\binom L{\wt(z)}\le2^t\}$. Thus the probability of matching with $z\notin\mathcal Z$ is at most $2^{-t}$ for each word. This step permits arbitrary correlations within the input.
+
+Protect $\mathcal A=\bigcup_{z\in\mathcal Z}\mathcal S_{s+Gz}$, which has at most $2M(L+1)2^t$ labels. With $\ell=\lceil2k-r+t+2\log(L+1)+4\rceil$, a target $a\in\mathcal S$ is isolated in $\mathcal A$ under $h$ with probability at least $1/2$ by a union bound. Write $V\ket{h(a)}=d_aB_a+e_a$, with $e_a\perp B_a$, and let $I_a$ indicate isolation. Then
+\[
+ \E_\xi|1-d_a|^2\le1/4,\qquad
+ \E[I_a\|e_a\|^2]\le\tfrac12 M2^{-\ell-t}.\tag{6}
+\]
+For the first inequality, condition on permutation and hash. Twirl signs kill all cross terms between distinct physical error words. Each word contributes to the target with modulus at most one before its coefficient. For the second, isolation removes competing labels for the ideal and all protected shifts. After twirling, drop $I_a$ for each unprotected matching word. At most $2M$ other Bell labels can collide with $a$, each with probability $2^{-\ell}$. Multiply by the match bound and sum $|\alpha_e|^2$.
+\sub{A bounded right map}
+For each target use the first of $J=4k$ independent trials with isolation and $|d_a|\ge1/4$. Put its column divided by $d_a$ into $Y$, or zero on failure. Non-target columns stay zero. Conditional on isolation, the probability of failing the amplitude test is at most $4/9$ by (6). Hence success has probability at least $5/18$. The expected squared error for one target is at most
+\[
+ (3/4)^J+\sum_{j=1}^J(3/4)^{j-1}\,16\cdot\tfrac12 M2^{-\ell-t}
+ \le (3/4)^J+32M2^{-\ell-t}.
+\]
+Summing gives $2^{2r-2k}\E\|Y-U\|_F^2\le 2^r(3/4)^J+32\cdot 2^{2k-\ell-t}=o(1)$. Fix a realization at most the mean. Write $V=[V_1\ \cdots\ V_J]$. Isolation makes selected columns distinct within each trial, and a target uses just one trial. Thus $Y=VK$ with disjoint supports for the nonzero columns of $K$, each of norm at most four. In particular $\|K\|_{\op}\le4$.
+
+Clip singular values above one to obtain $W$. This is Frobenius projection onto the operator-norm ball, so $\|W-U\|_F\le\|Y-U\|_F$. For an input singular value $s$ this amounts to right multiplication by $1/\max(1,s)$ in the right singular basis. Thus $W=VC$ with $\|C\|_{\op}\le4$. Splitting $C$ into trial row blocks shows that $W$ uses at most $JR_f$ locally decoded terms and $\|W\|_{\op}\le1$. Selection assumes access to $U$ and serves only to prove existence.
+\newpage
+
+\head{04 \quad / \quad THE CONDITIONAL ARGUMENT}{Converting the error into a rank bound}
+\small
+\sub{Geometric inputs}
+Use the planar cost and correlation theorems of \refatg{} as in \refld{}, Section 2, and the transport and triangle lemmas of \reflr{}, Section 2. For any compatible system the cost $H$ adds on products, cannot increase under local maps, and charges a binary wire its length. For a sum on sites of half-perimeter $W_v$, $2^{H/W_v}$ is subadditive. These rules apply at any scale. The four-corner identity costs $4k$. If $X$ is within $o(1)$ relative Frobenius distance of $I$, the ATG correlation bound gives $\sup_H H_x(X)\ge4k-o(1)$ since its absolute cosine with $I$ tends to one. Equivalently apply Corollary 2 of \reflr{}. 
+
+A cost bound $H_{v,\eta}(Z)\le\eta[4k-4kD_x(v)-\Omega(L)]$ on every scaled rectangle with parameter $v$ implies $H_x(Z)\le4k-\Omega(L)$. Connect corresponding corners with $k$ wires each, adding $4k\sqrt{1-2\eta(1-D_x(v))+\eta^2}$. Take $\eta$ small and fixed. This permits different placements for the two terms of (1).
+
+\sub{Compare the two contributions}
+Let $P=2^r WW^*$. By (1) and the contraction bounds,
+\[
+ \|P-R-I\|_F/2^k\le 2^{r+1-k}\|W-U\|_F=o(1).
+\]
+For $R$ each swapped group saves $8\eta(1-y_u)$ at placement $u$. Subadditivity and (3) imply
+\[
+ H_{u,\eta}(R)\le \eta\left[4k+W_u\left(r+L\log((1+2^{-2\lambda})/2)\right)\right].
+\]
+By (2) this meets the transport criterion. Consequently $P$ cannot also have a uniform linear deficit, since the sum rule would contradict ATG for $P-R$.
+
+For $P$, place the two decoded sums on opposite triangles sharing the origin. The tripartite stabilizer normal form gives a single term cost at most $\eta[2kb+(1-b)\ell]$ by charging $b$ per outer qubit and $1-b$ per central qubit before scaling. These prices cover each EPR pair and GHZ triple. Each block of $C$ is a linear map on the central site alone, acting by transpose on the tensor's column leg. On the opposite triangle take conjugate terms, which have the same stabilizer form. Pairing both central legs is local. The triangle half-perimeter is $\eta(1+b)$. Thus
+\[
+ H_{b,\eta}(P)\le\eta[4k-2(1-b)(2k-\ell)+2(1+b)\log(JR_f)].
+\]
+If the rate fell below the following bound by a fixed amount along a subsequence, $2k-\ell=r/2-O(\log L)$ and $\log J=O(\log L)$ would give the forbidden deficit for $P$ on that subsequence. Thus
+\[
+ \liminf_{L\to\infty}\frac{\log\chi_{1/2}(T^{\otimes12L})}{12L}
+ \ge\frac{(1-b)\rho/2-4D_x(b)}{12(1+b)}.\tag{7}
+\]
+\sub{From one error to all lengths}
+For a unit vector $v$ of rank $R_v$ and squared fidelity $F>0$ with $T^{\otimes n}$, tensor $j$ copies with $12\mid j$. The mean twirl operator is the ideal projector. Average $m=\lceil4F^{-j}\rceil$ independent twirled copies of $v^{\otimes j}$, divided by the ideal overlap. Expected squared error is $(1-F^j)/(mF^j)\le1/4$. Some realization has rank at most $mR_v^j$. Apply (7) and let $j$ grow. This gives $R_v\ge F2^{0.003845n}$ with the constants on page 6. The normalized direction of any error-$\delta$ approximant has $F\ge1-\delta^2$ by orthogonal projection.
+\normalsize
+\newpage
+
+\head{05 \quad / \quad NUMERICAL CHECKS}{Evidence and remaining risks}
+\small
+\sub{A rational certificate for the exponent}
+Choose $x=0.567$, $u=0.76198$, $b=0.531$ and $\rho=0.31707$. Enclose each $y_v$ between consecutive multiples of $10^{-12}$ by integer square roots. Then $0.500006<\lambda<1$, so $2^{-2\lambda}<1/2$. Since $3^{100000}<2^{158497}$, $\log(3/2)<0.58497$. With outward bounds, the right side of (2) exceeds $0.3170796$ and the right side of (7) exceeds $0.00384508$. The script \texttt{certificate.py} verifies the strict inequalities using rational arithmetic. It also checks the two-block phase law for all $16\cdot64^2\cdot4=262{,}144$ choices of label, error masks and control bits.
+
+As a separate check of (5), \texttt{direct.py} starts with a full 12-qubit state and acts on its amplitudes. It compares the resulting matrix with the fault formula for two ideal and 38 coherent inputs, with $G=[1]$ and both syndromes represented. The largest absolute Frobenius discrepancy was below $4.3\times10^{-15}$.
+\sub{A finite matrix experiment}
+The script \texttt{experiment.py} uses two groups, $G=I_2$, sector $s=(1,1)$, and a seven-bit hash. There are 36 target columns in 256 Bell coordinates. Each of 24 seeded replications uses one coherent error of norm $1/2$ supported on 96 fault words of weights 2, 4 and 6. We permute the same fault vector and twirl it afresh in each trial. To exercise collisions at this small size we protect only the target sector. These are illustrative settings outside the asymptotic parameter choice.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\multicolumn{4}{@{}l}{Median after two trials, 24 replications}\\
+Method & Relative $\|W-U\|_F$ & $\|W\|_{\op}$ & Identity error\\
+\midrule
+Selected columns & 0.32090 & 1.10170 & 0.63062\\
+Selected, singular values clipped & 0.30322 & 1.00000 & 0.58362\\
+Joint span via pivoted QR & 0.09098 & 1.00000 & 0.19106\\
+Joint span via SVD & 0.09098 & 1.00000 & 0.19106\\
+SVD with capped inverse & 0.09947 & 0.99995 & 0.20952\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first error divides by $\|U\|_F$. Identity error is $2^{r-k}\|WW^*-UU^*\|_F$. QR and SVD used thresholds equal to machine epsilon times the larger matrix dimension times the leading pivot or singular value. They agreed on numerical rank in all 72 comparisons across one, two and four trials. 
+ 
+\sub{Accuracy versus amplification}
+For $W=VC$, the response to perturbing $V$ with $C$ fixed is at most $\|C\|_{\op}\|\Delta V\|_F$. In four-trial runs, the largest $\|V^+U\|_{\op}$ was $217.32$ at relative error $1.47\times 10^{-15}$ (replication 7). Capping each retained inverse singular value at four gave a maximum coefficient norm of $1.131$ (rounded) and median relative error $0.02781$. This filter is a numerical comparison only. The proof uses clipping on the reconstructed matrix. Neither test measures the sensitivity of recomputing the decoder.
+
+\sub{The decision point}
+The 11.37\% increase is in the lower-bound exponent. No classical simulation or GPU speedup follows. The small experiment cannot validate a statement for all input lengths. Independently audit (4)--(7) first. Then compare rank thresholds, wall time, memory and perturbation sensitivity as hash width changes. Dense storage grows exponentially. A near-simultaneous stronger result could remove priority.
+
+{\footnotesize\sffamily\color{sea} Primary sources \quad
+\refatg{} (11 Dec 2026) \quad
+\refld{} (13 Dec) \quad \reflr{} (14 Dec)\\
+Research context \quad \href{https://github.com/unitaryfoundation/stabrank-research}{Unitary Foundation stabilizer rank project}
+\quad \href{https://arxiv.org/abs/quant-ph/0504208}{Bravyi, Fattal and Gottesman}}
+\end{document}

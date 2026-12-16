@@ -1,0 +1,38 @@
+group 1 rate 0.0034032827
+group 2 rate 0.0038453666
+group 3 rate 0.0038403714
+group 4 rate 0.0037215808
+group 5 rate 0.0035732036
+group 6 rate 0.0034219844
+group 7 rate 0.0032771392
+group 8 rate 0.0031416545
+group 9 rate 0.0030161160
+group 10 rate 0.0029001656
+group 11 rate 0.0027930968
+group 12 rate 0.0026941089
+trials 1 condition and map norms (joint, selected, capped)
+median 11.95626 1.215552 1.281879 1.215552
+maximum 38.94684 1.425954 1.478678 1.425954
+trials 2 condition and map norms (joint, selected, capped)
+median 69.03391 2.407414 1.345337 1.581245
+maximum 1048.205 8.269885 1.611045 2.079286
+trials 4 condition and map norms (joint, selected, capped)
+median 56.24939 1.274842 1.345337 0.8903471
+maximum 12284.81 217.3223 1.611045 1.130982
+Median values by trial count and method: relative Frobenius error, operator norm, relative identity error
+1 selected 0.619124 1.09783 0.993172
+1 clipped 0.616313 1 0.976959
+1 pivoted_QR 0.463858 0.998351 0.774501
+1 joint_SVD 0.463858 0.998351 0.774501
+1 capped_inverse 0.463858 0.998351 0.774501
+2 selected 0.320901 1.1017 0.63062
+2 clipped 0.303218 1 0.583618
+2 pivoted_QR 0.0909794 1 0.191059
+2 joint_SVD 0.0909794 1 0.191059
+2 capped_inverse 0.0994705 0.999954 0.209521
+4 selected 0.249786 1.10743 0.511911
+4 clipped 0.241555 1 0.481117
+4 pivoted_QR 3.40343e-16 1 8.43487e-16
+4 joint_SVD 1.47903e-15 1 4.10847e-15
+4 capped_inverse 0.0278137 0.999944 0.0590236
+QR/SVD rank disagreements 0 of 72
