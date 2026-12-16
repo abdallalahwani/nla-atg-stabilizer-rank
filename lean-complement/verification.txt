@@ -1,0 +1,106 @@
+Lean (version 4.29.1, x86_64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)
+Origin compiled
+structure Projector.Fold.Geometry (m r : ℕ) : Type
+number of parameters: 2
+fields:
+  Projector.Fold.Geometry.H : Projector.Fold.Rect m r → ℝ
+  Projector.Fold.Geometry.P : Projector.Fold.Tri m r → ℝ
+  Projector.Fold.Geometry.Q : Projector.Fold.Rect m r → ℝ
+  Projector.Fold.Geometry.zero : self.H 0 = 0
+  Projector.Fold.Geometry.ppos : ∀ (X : Projector.Fold.Tri m r), X ≠ 0 → 0 < self.P X
+  Projector.Fold.Geometry.qpos : ∀ (X : Projector.Fold.Rect m r), X ≠ 0 → 0 < self.Q X
+  Projector.Fold.Geometry.fold : ∀ (X Y : Projector.Fold.Rect m r),
+      X - Y ≠ 0 → self.H (X - Y) ≤ max (self.H X) (self.H Y) + 2.8
+  Projector.Fold.Geometry.psub : ∀ {I : Type} [inst : Fintype I] (F : I → Projector.Fold.Tri m r),
+      self.P (∑ i, F i) ≤ ∑ i, self.P (F i)
+  Projector.Fold.Geometry.qsub : ∀ {I : Type} (J : Finset I) (F : I → Projector.Fold.Rect m r),
+      self.Q (∑ i ∈ J, F i) ≤ ∑ i ∈ J, self.Q (F i)
+  Projector.Fold.Geometry.ray : ∀ (X : Projector.Bits r × Projector.Bits m → ℂ),
+      Projector.Ray X → self.P X ≤ 2 ^ ((↑m + 0.575 * ↑r) / 1.575)
+  Projector.Fold.Geometry.glue : ∀ (X Y : Projector.Fold.Tri m r),
+      Projector.Fold.join X Y ≠ 0 →
+        self.H (Projector.Fold.join X Y) ≤
+          Projector.Fold.scale * 1.575 * (Projector.lg (self.P X) + Projector.lg (self.P Y)) +
+            Projector.Fold.base m r * Projector.Fold.wire 0.575
+  Projector.Fold.Geometry.evenBlock : ∀ (G : Projector.Code r m) (d : Projector.Bits r) (L : Finset (Projector.Bits m))
+      (B : Projector.Bits r → Projector.Bits m → ℂ),
+      Even (Projector.wt (G d)) →
+        L.Nonempty →
+          Projector.Fold.Supported G d L B →
+            self.Q (Projector.Fold.atBlock d B) ≤
+              2 ^
+                ((Projector.Fold.base m r - 2 * (1 - √0.4) * ↑(Projector.wt (G d)) + 1.2 * Projector.lg ↑L.card + 4) /
+                  2.8)
+  Projector.Fold.Geometry.move : ∀ (X : Projector.Fold.Rect m r),
+      X ≠ 0 →
+        self.H X ≤
+          Projector.Fold.scale * 2.8 * Projector.lg (self.Q X) + Projector.Fold.base m r * Projector.Fold.wire 0.8
+  Projector.Fold.Geometry.correlate : ∀ (X : Projector.Fold.Rect m r),
+      X ≠ 0 →
+        ∀ (c : ℝ),
+          0 < c →
+            2 * c * √(Projector.Fold.rel X) ≤
+                1 + Projector.Fold.rel X - Projector.Fold.rel (X - Projector.Fold.Iden m r) →
+              Projector.Fold.base m r + 5.6 * Projector.lg c ≤ self.H X
+constructor:
+  Projector.Fold.Geometry.mk {m r : ℕ} (H : Projector.Fold.Rect m r → ℝ) (P : Projector.Fold.Tri m r → ℝ)
+    (Q : Projector.Fold.Rect m r → ℝ) (zero : H 0 = 0) (ppos : ∀ (X : Projector.Fold.Tri m r), X ≠ 0 → 0 < P X)
+    (qpos : ∀ (X : Projector.Fold.Rect m r), X ≠ 0 → 0 < Q X)
+    (fold : ∀ (X Y : Projector.Fold.Rect m r), X - Y ≠ 0 → H (X - Y) ≤ max (H X) (H Y) + 2.8)
+    (psub : ∀ {I : Type} [inst : Fintype I] (F : I → Projector.Fold.Tri m r), P (∑ i, F i) ≤ ∑ i, P (F i))
+    (qsub : ∀ {I : Type} (J : Finset I) (F : I → Projector.Fold.Rect m r), Q (∑ i ∈ J, F i) ≤ ∑ i ∈ J, Q (F i))
+    (ray : ∀ (X : Projector.Bits r × Projector.Bits m → ℂ), Projector.Ray X → P X ≤ 2 ^ ((↑m + 0.575 * ↑r) / 1.575))
+    (glue :
+      ∀ (X Y : Projector.Fold.Tri m r),
+        Projector.Fold.join X Y ≠ 0 →
+          H (Projector.Fold.join X Y) ≤
+            Projector.Fold.scale * 1.575 * (Projector.lg (P X) + Projector.lg (P Y)) +
+              Projector.Fold.base m r * Projector.Fold.wire 0.575)
+    (evenBlock :
+      ∀ (G : Projector.Code r m) (d : Projector.Bits r) (L : Finset (Projector.Bits m))
+        (B : Projector.Bits r → Projector.Bits m → ℂ),
+        Even (Projector.wt (G d)) →
+          L.Nonempty →
+            Projector.Fold.Supported G d L B →
+              Q (Projector.Fold.atBlock d B) ≤
+                2 ^
+                  ((Projector.Fold.base m r - 2 * (1 - √0.4) * ↑(Projector.wt (G d)) + 1.2 * Projector.lg ↑L.card + 4) /
+                    2.8))
+    (move :
+      ∀ (X : Projector.Fold.Rect m r),
+        X ≠ 0 →
+          H X ≤ Projector.Fold.scale * 2.8 * Projector.lg (Q X) + Projector.Fold.base m r * Projector.Fold.wire 0.8)
+    (correlate :
+      ∀ (X : Projector.Fold.Rect m r),
+        X ≠ 0 →
+          ∀ (c : ℝ),
+            0 < c →
+              2 * c * √(Projector.Fold.rel X) ≤
+                  1 + Projector.Fold.rel X - Projector.Fold.rel (X - Projector.Fold.Iden m r) →
+                Projector.Fold.base m r + 5.6 * Projector.lg c ≤ H X) :
+    Projector.Fold.Geometry m r
+def Projector.chi : {V : Type} → [inst : AddCommGroup V] → [Module Projector.Bit V] → [Fintype V] → (V → ℂ) → ℝ → ℕ :=
+fun {V} [AddCommGroup V] [Module Projector.Bit V] [Fintype V] v e => Nat.find ⋯
+def Projector.Budget : {V : Type} →
+  [inst : AddCommGroup V] → [Module Projector.Bit V] → [Fintype V] → (V → ℂ) → ℝ → ℕ → Prop :=
+fun {V} [AddCommGroup V] [Module Projector.Bit V] [Fintype V] v e R =>
+  ∃ u, (∀ (i : Fin R), Projector.Ray (u i)) ∧ Projector.sqNorm (∑ i, u i - v) ≤ e ^ 2
+def Projector.Ray : {V : Type} → [inst : AddCommGroup V] → [Module Projector.Bit V] → (V → ℂ) → Prop :=
+fun {V} [AddCommGroup V] [Module Projector.Bit V] v =>
+  ∃ L x c f, Projector.Quadratic f ∧ ∀ (y : V), v y = if y - x ∈ L then c * Complex.I ^ (f y).val else 0
+def Projector.T : (m : ℕ) → Projector.Bits m → ℂ :=
+fun m x => ∏ i, Complex.exp (↑Real.pi * Complex.I / 4) ^ ZMod.val (x i) / ↑√2
+Projector.Fold.complement_bound (geom : (k : ℕ) → 0 < k → Projector.Fold.Geometry (2400 * k) (81 * k)) (n : ℕ)
+  (hn : 1 ≤ n) (δ : ℝ) (h0 : 0 ≤ δ) (h1 : δ < 1) :
+  (1 - δ ^ 2) * 2 ^ (527 / 100000 * ↑n) ≤ ↑(Projector.chi (Projector.T n) δ)
+'Projector.Fold.choose_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projector.Fold.corr_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projector.Fold.reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projector.Fold.complement_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projector.Fold.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projector.Fold.even_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Projector.Fold.source_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+Complement compiled
+replaying Origin
+replaying Complement
+Kernel replay succeeded for both modules.

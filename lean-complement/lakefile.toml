@@ -1,0 +1,14 @@
+name = "complement"
+version = "1.0.0"
+defaultTargets = ["Complement"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.29.1"
+
+[[lean_lib]]
+name = "Origin"
+
+[[lean_lib]]
+name = "Complement"

@@ -1,0 +1,3 @@
+m=2, even masks tested=2, max entrywise residual=0
+m=4, even masks tested=8, max entrywise residual=0
+m=6, even masks tested=32, max entrywise residual=0

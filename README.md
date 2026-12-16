@@ -1,5 +1,7 @@
 # Two swaps per check
 
+**16 December 2026 update.** The [complement decoding proof](lean-complement/README.md) gives a conditional lower bound with exponent **0.00527** for approximate stabilizer rank. Lean checked the implication from [explicit geometric assumptions](lean-complement/Geometry.md). Deriving those assumptions from the planar ATG results remains open in Lean. The original two-swaps draft and its checks appear below.
+
 [Proof draft (PDF)](ATG-stabilizer-rank.pdf) · [LaTeX source](note.tex) · [Numerical results](experiment.txt) · [Exact checks](certificate.txt)
 
 **Research draft, 15 December 2026. Independent review pending.** How many stabilizer states are needed to approximate a tensor power of the magic state T? This note groups two swaps into a single parity check, then studies how to reconstruct a projector from noisy columns. It proposes a lower bound with base-two exponent 0.003845, conditional on the Arithmetic Tensor Geometry results cited in the draft.
